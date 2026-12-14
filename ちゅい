@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>タップゲーム</title>
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+    font-family: sans-serif;
+    background-color: #f0f4f8;
+    touch-action: manipulation;
+  }
+  #ui {
+    display: flex;
+    justify-content: space-between;
+    padding: 20px;
+    font-size: 20px;
+    font-weight: bold;
+  }
+  #target {
+    position: absolute;
+    width: 65px;
+    height: 65px;
+    background-color: #ff4757;
+    border-radius: 50%;
+    display: none;
+  }
+  #start-screen {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    width: 80%;
+  }
+  button {
+    font-size: 22px;
+    padding: 15px 40px;
+    background-color: #1e90ff;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    margin-top: 20px;
+  }
+</style>
+</head>
+<body>
+
+<div id="ui">
+  <div>スコア: <span id="score">0</span></div>
+  <div>残り: <span id="time">15</span>秒</div>
+</div>
+
+<div id="target"></div>
+
+<div id="start-screen">
+  <h1 id="message">タップゲーム</h1>
+  <button onclick="startGame()">スタート</button>
+</div>
+
+<script>
+  let score = 0;
+  let timeLeft = 15;
+  let timerId = null;
+
+  const target = document.getElementById('target');
+  const scoreEl = document.getElementById('score');
+  const timeEl = document.getElementById('time');
+  const startScreen = document.getElementById('start-screen');
+  const messageEl = document.getElementById('message');
+
+  function startGame() {
+    score = 0;
+    timeLeft = 15;
+    scoreEl.textContent = score;
+    timeEl.textContent = timeLeft;
+    startScreen.style.display = 'none';
+    target.style.display = 'block';
+    moveTarget();
+
+    timerId = setInterval(() => {
+      timeLeft--;
+      timeEl.textContent = timeLeft;
+      if (timeLeft <= 0) {
+        endGame();
+      }
+    }, 1000);
+  }
+
+  function moveTarget() {
+    const maxX = window.innerWidth - 80;
+    const maxY = window.innerHeight - 120;
+    const randomX = Math.floor(Math.random() * maxX) + 10;
+    const randomY = Math.floor(Math.random() * (maxY - 70)) + 70;
+    target.style.left = randomX + 'px';
+    target.style.top = randomY + 'px';
+  }
+
+  target.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    score++;
+    scoreEl.textContent = score;
+    moveTarget();
+  });
+
+  function endGame() {
+    clearInterval(timerId);
+    target.style.display = 'none';
+    messageEl.textContent = '終了！スコア: ' + score;
+    startScreen.style.display = 'block';
+  }
+</script>
+
+</body>
+</html>
